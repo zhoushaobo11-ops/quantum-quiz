@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星澜 · 数学物理方法刷题</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#eef3f7;color:#24354a;font:16px/1.7 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:20px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}a,button,select{font:inherit;border:1px solid #c9d9e4;border-radius:10px;padding:9px 14px;background:white;color:#275b75;text-decoration:none}a[aria-current],button.primary{background:#275b75;color:white}section{background:white;border:1px solid #dce5ed;border-radius:18px;padding:20px;margin:16px 0}h1,h2{line-height:1.4}small{color:#65758b}button{cursor:pointer}button:disabled{opacity:.55;cursor:default}.option{display:block;width:100%;text-align:left;margin:8px 0}.option[aria-pressed=true]{background:#dcecf7} [hidden]{display:none!important}</style>
+<main><small>STELLARA / EXAM PRACTICE</small><nav aria-label="课程切换"><a href="./">量子力学</a><a href="./math-methods.html" aria-current="page">数学物理方法</a></nav>
+<h1>数学物理方法 · 刷题</h1><small>独立课程题库 · 独立保存进度</small>
+<section id="setup"><h2>课程题库</h2><p id="count"></p><label>题型 <select id="type"><option value="all">全部题型</option><option value="choice">选择题</option><option value="fill">填空题</option><option value="long">计算 / 证明题</option></select></label> <label>范围 <select id="scope"><option value="all">全部题目</option><option value="wrong">错题重练</option></select></label><p><button class="primary" id="start">开始练习</button> <button id="resume" hidden>继续答题</button></p><p id="notice" role="status"></p></section>
+<section id="quiz" hidden><small id="status"></small><h2 id="question"></h2><div id="options"></div><textarea id="answer" rows="3" style="width:100%" hidden placeholder="先写下你的答案"></textarea><p id="feedback" aria-live="polite"></p><button class="primary" id="action">提交</button> <button id="back">返回题库</button></section>
+<small>题目将在收到课程资料后录入。量子力学的题目和错题记录保持独立。</small></main>
+<script>
+const bank=[];
+const $=id=>document.getElementById(id),key='stellaraMathMethodsProgress1',wk='stellaraMathMethodsWrong1';
+function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+let wrong=new Set(read(wk,[])),session=read(key,null),selected=[],revealed=false;
+function home(){$('setup').hidden=false;$('quiz').hidden=true;$('count').textContent='已录入 '+bank.length+' 道 · 错题 '+wrong.size+' 道';$('start').disabled=!bank.length;$('resume').hidden=!session||session.at>=session.ids.length}
+function show(){let q=bank.find(q=>q.id===session.ids[session.at]);if(!q){save(key,null);session=null;home();return}
+$('setup').hidden=true;$('quiz').hidden=false;$('status').textContent='第 '+(session.at+1)+' / '+session.ids.length+' 题';$('question').textContent=q.text;$('options').replaceChildren();$('feedback').textContent='';$('answer').hidden=!!q.options?.length;$('answer').value='';selected=[];revealed=false;$('action').textContent='提交';
+(q.options||[]).forEach((o,i)=>{let b=document.createElement('button');b.className='option';b.textContent='ABCD'[i]+'　'+o;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(revealed)return;if(q.correct.length>1)selected=selected.includes(i)?selected.filter(x=>x!==i):[...selected,i];else selected=[i];Array.from($('options').children).forEach((el,j)=>el.setAttribute('aria-pressed',String(selected.includes(j))))};$('options').append(b)})}
+$('start').onclick=()=>{let qs=bank.filter(q=>($('type').value==='all'||q.type===$('type').value)&&($('scope').value==='all'||wrong.has(q.id)));if(!qs.length){$('notice').textContent='当前范围暂无题目。';return}session={ids:qs.map(q=>q.id),at:0};save(key,session);show()};
+$('resume').onclick=show;$('back').onclick=home;
+$('action').onclick=()=>{let q=bank.find(q=>q.id===session.ids[session.at]);if(revealed){session.at++;save(key,session);show();return}
+if(q.options?.length&&!selected.length)return;
+let ok=q.options?.length?selected.slice().sort().join(',')===q.correct.slice().sort().join(','):null;
+if(ok===false)wrong.add(q.id);if(ok===true)wrong.delete(q.id);save(wk,[...wrong]);revealed=true;$('feedback').textContent=(ok===null?'参考答案：':ok?'回答正确。':'回答错误。')+' '+(q.explanation||'')+(q.answer?' '+q.answer:'');$('action').textContent='下一题'};
+home();
+</script></html>
